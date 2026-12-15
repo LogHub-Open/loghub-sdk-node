@@ -1,0 +1,41 @@
+{
+  "name": "@loghub-open/pino",
+  "version": "0.1.0",
+  "description": "Transport do pino que envia logs para um LogHub self-hosted",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LogHub-Open/loghub-sdk-node.git"
+  },
+  "keywords": ["pino", "pino-transport", "loghub", "logging"],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "pino-abstract-transport": "^3.0.0"
+  },
+  "peerDependencies": {
+    "pino": ">=9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "pino": "^10.4.0",
+    "typescript": "^6.0.3"
+  }
+}
