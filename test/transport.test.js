@@ -35,6 +35,15 @@ test('descarta o excedente quando a fila enche', async () => {
   assert.equal(hub.requests.flatMap((r) => r.events).length, 5)
 })
 
+test('tenta de novo quando o servidor responde 5xx', async () => {
+  const hub = await fakeLogHub({ failFirst: 1 })
+  const { log, end } = logger({ url: hub.url, apiKey: 'k' })
+  log.info('depois do 500')
+  await end()
+  await hub.close()
+  assert.deepEqual(hub.requests.flatMap((r) => r.events.map((e) => e.message)), ['depois do 500'])
+})
+
 test('nunca lança nem trava com o servidor fora do ar', async () => {
   const { log, end } = logger({ url: 'http://127.0.0.1:1', apiKey: 'k', timeout: 500 })
   for (let i = 0; i < 10; i++) log.error(new Error('boom'))

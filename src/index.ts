@@ -35,6 +35,7 @@ const MAX_EVENTS = 1000 // limite do servidor por request
 const MAX_BYTES = 1024 * 1024 - 1024 // servidor aceita 1 MB por request; folga para "[", "," e "]"
 const MAX_MESSAGE = 10_000
 const MAX_METADATA_KEYS = 50
+const RETRY_DELAYS = [500, 2000] // espera entre tentativas em 5xx ou erro de rede
 // pino: hostname e pid são ruído no LogHub; level/time/msg viram campos próprios
 const RESERVED = new Set(['level', 'time', 'msg', 'pid', 'hostname', 'traceId', 'trace_id'])
 
@@ -104,19 +105,27 @@ export default async function loghubTransport(opts: LogHubOptions) {
   const queue: string[] = []
   let timer: NodeJS.Timeout | undefined
   let sending: Promise<void> = Promise.resolve()
+  let closing = false // no shutdown não há retry: o pino espera o transport por no máximo 10 s
   let inFlight = 0 // eventos já tirados da fila, esperando o envio: também contam para maxQueue
 
   async function post(body: string) {
-    try {
-      const res = await fetch(target, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-API-KEY': opts.apiKey },
-        body,
-        signal: AbortSignal.timeout(timeout),
-      })
-      await res.body?.cancel()
-    } catch {
-      // fail-safe: rede fora, timeout etc. nunca chegam à aplicação
+    // 5xx (ex.: SQLITE_BUSY no servidor) e erro de rede são passageiros: tenta de novo com espera
+    for (let attempt = 0; ; attempt++) {
+      let status = 0
+      try {
+        const res = await fetch(target, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-API-KEY': opts.apiKey },
+          body,
+          signal: AbortSignal.timeout(timeout),
+        })
+        await res.body?.cancel()
+        status = res.status
+      } catch {
+        // fail-safe: rede fora, timeout etc. nunca chegam à aplicação
+      }
+      if ((status > 0 && status < 500) || closing || attempt >= RETRY_DELAYS.length) return
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS[attempt]))
     }
   }
 
@@ -164,6 +173,11 @@ export default async function loghubTransport(opts: LogHubOptions) {
         }
       }
     },
-    { close: () => flush() },
+    {
+      close: () => {
+        closing = true
+        return flush()
+      },
+    },
   )
 }
