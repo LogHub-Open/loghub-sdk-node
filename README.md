@@ -75,6 +75,12 @@ npm test   # build + testes; valida contra ../loghub/contract/openapi.json se ex
 O CI baixa o `contract/openapi.json` do monorepo e valida os eventos enviados contra
 `components.schemas.LogEvent`.
 
+## Publicar uma versão (mantenedores)
+
+Um push de tag `v*` (ex.: `git tag v0.1.0 && git push origin v0.1.0`) roda o workflow `Publish`,
+que usa a versão da tag, roda os testes e publica no npm com `--provenance`. Precisa do secret
+`NPM_TOKEN` (token de automação com permissão de publicar no escopo `@loghub-open`).
+
 ## Licença
 
 [MIT](LICENSE)
