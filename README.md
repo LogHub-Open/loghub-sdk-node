@@ -77,9 +77,14 @@ O CI baixa o `contract/openapi.json` do monorepo e valida os eventos enviados co
 
 ## Publicar uma versão (mantenedores)
 
-Um push de tag `v*` (ex.: `git tag v0.1.0 && git push origin v0.1.0`) roda o workflow `Publish`,
-que usa a versão da tag, roda os testes e publica no npm com `--provenance`. Precisa do secret
-`NPM_TOKEN` (token de automação com permissão de publicar no escopo `@loghub-open`).
+Um push de tag `v*` (ex.: `git tag v0.2.0 && git push origin v0.2.0`) roda o workflow `Publish`,
+que usa a versão da tag, roda os testes e publica no npm por
+[trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, com provenance). Não há
+token no repositório: o pacote `@loghub-open/pino` no npmjs.com confia no workflow `publish.yml`
+deste repositório.
+
+A primeira versão (0.1.0) foi publicada à mão, porque o trusted publisher só pode ser configurado
+num pacote que já existe.
 
 ## Licença
 
