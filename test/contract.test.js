@@ -12,10 +12,7 @@ if (process.env.CONTRACT_OPENAPI) assert.ok(existsSync(path), `contrato não enc
 test('eventos enviados batem com components.schemas.LogEvent do openapi.json', { skip: !existsSync(path) && 'sem contrato' }, async () => {
   const ajv = new Ajv2020({ strict: false, allErrors: true })
   addFormats(ajv)
-  // O servidor gera patterns em sintaxe Java: "(?s)" não existe em ECMA-262. Sem ele o pattern
-  // "(?s).*\S.*" (não anchored) equivale a "\S", então tirar não muda o que é aceito.
-  const contract = readFileSync(path, 'utf8').replaceAll('(?s)', '')
-  ajv.addSchema({ ...JSON.parse(contract), $id: 'openapi' })
+  ajv.addSchema({ ...JSON.parse(readFileSync(path, 'utf8')), $id: 'openapi' })
   const validate = ajv.getSchema('openapi#/components/schemas/LogEvent')
   assert.equal(validate({ environment: 't', level: 'FATAL', message: 'm', timestamp: '2026-01-01T00:00:00Z' }), false)
 
