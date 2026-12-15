@@ -39,5 +39,12 @@ export async function fakeLogHub({ failFirst = 0 } = {}) {
 /** Logger pino com o transport real (worker thread), como a aplicação usa. */
 export function logger(options) {
   const transport = pino.transport({ target: new URL('../dist/index.js', import.meta.url).pathname, options })
-  return { log: pino({ level: 'trace' }, transport), end: () => { transport.end(); return once(transport, 'close') } }
+  const end = async () => {
+    // o pino dá unref na worker do transport; sem algo ref'd, o Node 20/22 encerra o loop antes do 'close'
+    const keepAlive = setInterval(() => {}, 1000)
+    transport.end()
+    await once(transport, 'close')
+    clearInterval(keepAlive)
+  }
+  return { log: pino({ level: 'trace' }, transport), end }
 }
