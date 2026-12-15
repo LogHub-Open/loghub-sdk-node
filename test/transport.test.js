@@ -37,8 +37,9 @@ test('descarta o excedente quando a fila enche', async () => {
 
 test('tenta de novo quando o servidor responde 5xx', async () => {
   const hub = await fakeLogHub({ failFirst: 1 })
-  const { log, end } = logger({ url: hub.url, apiKey: 'k' })
+  const { log, end } = logger({ url: hub.url, apiKey: 'k', flushInterval: 50 })
   log.info('depois do 500')
+  await sleep(1200) // envia pelo intervalo, leva 500, espera 500 ms e tenta de novo
   await end()
   await hub.close()
   assert.deepEqual(hub.requests.flatMap((r) => r.events.map((e) => e.message)), ['depois do 500'])
