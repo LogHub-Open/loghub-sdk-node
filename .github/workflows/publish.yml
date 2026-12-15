@@ -1,7 +1,7 @@
 name: Publish
 
-# Publica no npm quando uma tag v* é enviada (ex.: v0.2.0); a versão vem da tag.
-# Autentica por trusted publishing (OIDC): sem token guardado no repositório.
+# Uma tag v* (ex.: v0.2.0) prepara a versão no npm por staged publishing; ela só vai ao ar quando um
+# mantenedor aprova com 2FA no npmjs.com. Autentica por trusted publishing (OIDC): sem token no repositório.
 on:
   push:
     tags: ['v*']
@@ -18,7 +18,8 @@ jobs:
         with:
           node-version: 24 # trusted publishing exige npm >= 11.5.1
           registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest # npm stage publish precisa de um npm recente
       - run: npm ci
       - run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
       - run: npm test
-      - run: npm publish --access public
+      - run: npm stage publish
