@@ -3,6 +3,11 @@
 [`@loghub-open/pino`](https://www.npmjs.com/package/@loghub-open/pino): transport do [pino](https://getpino.io)
 que envia os logs para um [LogHub](https://github.com/LogHub-Open/loghub) self-hosted.
 
+Ainda não tem um LogHub no ar? Veja o
+[guia de self-hosting](https://github.com/LogHub-Open/loghub/blob/main/docs/self-hosting.md). O
+[guia de integração](https://github.com/LogHub-Open/loghub/blob/main/docs/integracao.md) descreve o
+contrato do evento e os outros SDKs.
+
 ## Instalação
 
 ```bash
